@@ -1,0 +1,46 @@
+# Python cache
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Node
+node_modules/
+
+# OS / Editor
+.DS_Store
+*.swp
+*.swo
+*~
+
+# Local logs & temporary files
+*.log
+*.tmp
+*.bak
+
+# Local runtime state & secrets (never commit)
+config.json
+id_ed25519
+id_rsa
+*.pem
+*.key
+.env
+.env.*
+jobs.json
+runs.json
+metrics.jsonl
+
+# Council runtime state (never commit production records)
+council/state.json
+council/records/
+council/proposals/
+council/ballots/
+council/risks/
+council/.lock*
+
+# Workspace leases & disposable worktrees
+.locks/
+.worktrees/
+
+# Keep example configs tracked
+!examples/**/*.example.json
+!examples/**/*.json

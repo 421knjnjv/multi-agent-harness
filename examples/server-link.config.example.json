@@ -1,0 +1,35 @@
+{
+  "host": "example.com",
+  "user": "deploy",
+  "port": 22,
+  "key": "/path/to/id_ed25519",
+  "remoteProject": "/path/to/project",
+  "gradle": "gradle",
+  "sdk": "",
+  "buildTask": ":app:assembleRelease",
+  "buildCmd": "",
+  "buildArtifactGlob": "app/build/outputs/apk/release/*.apk",
+  "harnessBase": "/root/multi-harness",
+  "harnessTaskCmd": "harness-task",
+  "dshCmd": "dsh",
+  "proxyUrl": "",
+  "notifyCommand": "",
+  "codexWrappers": {
+    "exec": "codex-exec",
+    "review": "codex-review",
+    "test": "codex-test"
+  },
+  "codexModels": {
+    "exec": "your-exec-model",
+    "review": "your-review-model",
+    "test": "your-verify-model"
+  },
+  "codexProviders": {
+    "exec": "relay",
+    "review": "account",
+    "test": "account"
+  },
+  "claudeWrapper": "claude-harness",
+  "claudeModel": "your-claude-model",
+  "claudeProvider": "your-provider"
+}

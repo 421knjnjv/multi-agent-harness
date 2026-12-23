@@ -1,0 +1,133 @@
+{
+  "schema": 1,
+  "plugin": "dsh-server-link",
+  "version": "0.10.0",
+  "tools": [
+    "server_status",
+    "server_ensure",
+    "server_exec",
+    "server_job",
+    "server_build",
+    "server_codex",
+    "server_dsh",
+    "server_claude",
+    "server_harness",
+    "server_put",
+    "server_get",
+    "server_read",
+    "server_write",
+    "server_edit",
+    "server_log",
+    "server_notify",
+    "server_config"
+  ],
+  "profiles": {
+    "review": {
+      "writable": false,
+      "verification": "static",
+      "isolated": false,
+      "requiresAuthorization": false
+    },
+    "plan": {
+      "writable": false,
+      "verification": "static",
+      "isolated": false,
+      "requiresAuthorization": false
+    },
+    "verify": {
+      "writable": true,
+      "verification": "executed",
+      "isolated": true,
+      "requiresAuthorization": false
+    },
+    "implement": {
+      "writable": true,
+      "verification": "executed",
+      "isolated": false,
+      "requiresAuthorization": false
+    },
+    "privileged": {
+      "writable": true,
+      "verification": "executed",
+      "isolated": false,
+      "requiresAuthorization": true
+    }
+  },
+  "codexLayers": {
+    "exec": {
+      "wrapper": "codex-exec",
+      "model": "configured-exec-model",
+      "provider": "relay",
+      "seat": null,
+      "seatLabel": "Codex 中转（无票）",
+      "contextWindow": 128000
+    },
+    "review": {
+      "wrapper": "codex-review",
+      "model": "configured-review-model",
+      "provider": "account",
+      "seat": "gpt",
+      "seatLabel": "Codex 账号 GPT（review，1 票）",
+      "contextWindow": 128000
+    },
+    "test": {
+      "wrapper": "codex-test",
+      "model": "configured-verify-model",
+      "provider": "account",
+      "seat": null,
+      "seatLabel": "Codex 账号 GPT（test，无票）",
+      "contextWindow": 128000
+    }
+  },
+  "claude": {
+    "wrapper": "claude-harness",
+    "model": "configured-claude-model",
+    "provider": "claude-provider",
+    "seat": "claude",
+    "seatLabel": "Claude Code（1 票）"
+  },
+  "proxy": {
+    "env": "PROXY_URL",
+    "defaultUrl": "",
+    "fallbackEnabled": false
+  },
+  "notifications": {
+    "default": "status-only",
+    "hookEnv": "HARNESS_NOTIFY_CMD",
+    "redaction": true
+  },
+  "metrics": {
+    "file": "${DSH_SERVER_LINK_DIR:-$HOME/.dsh/server-link}/metrics.jsonl",
+    "fields": [
+      "durationMs",
+      "outcome",
+      "retryNeeded",
+      "tokenEstimate"
+    ],
+    "tokenEstimate": "bytes/4 approximation for agent tools"
+  },
+  "modules": [
+    "index.js",
+    "channel.js",
+    "lib/agents.js",
+    "lib/jobs-store.js",
+    "lib/jobs.js",
+    "lib/metrics.js",
+    "lib/notify.js",
+    "lib/outcome.js",
+    "lib/profiles.js",
+    "lib/proxy.js",
+    "lib/redact.js",
+    "lib/runs.js",
+    "lib/shell.js",
+    "lib/tasks.js",
+    "lib/text.js",
+    "lib/workspace.js"
+  ],
+  "wrapperContract": [
+    "codex-review",
+    "codex-test",
+    "codex-exec",
+    "claude-harness"
+  ]
+}

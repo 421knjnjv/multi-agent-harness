@@ -1,0 +1,3 @@
+{"ts": "2026-01-01T10:00:00+00:00", "event": "task_created", "task": "demo-task-001", "project": "/path/to/example-repo"}
+{"ts": "2026-01-01T10:05:00+00:00", "event": "dispatch", "task": "demo-task-001", "harness": "codex", "role": "review", "exit": 0, "log": "logs/dsh-codex-demo.log", "note": "cwd=/path/to/example-repo out=logs/dsh-codex-demo.out"}
+{"ts": "2026-01-01T10:15:00+00:00", "event": "dispatch", "task": "demo-task-001", "harness": "claude", "role": "implement", "exit": 0, "log": "logs/dsh-claude-demo.log", "note": "cwd=/path/to/example-repo out=logs/dsh-claude-demo.out"}

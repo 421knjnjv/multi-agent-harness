@@ -1,0 +1,4 @@
+# id 必须与 index.js 的 export const name 一致
+- insert:
+    - id: server-link
+      name: dsh-server-link

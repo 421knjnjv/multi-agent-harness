@@ -1,0 +1,141 @@
+#!/bin/bash
+# harness-task —— 多 harness 协同任务目录、状态与账本
+# 用法:
+#   harness-task new <task-id> [project-dir]
+#   harness-task status [task-id]
+#   harness-task list
+#   harness-task ledger <task-id> <harness> <role> <exit> <log> [note]
+set -euo pipefail
+
+BASE="${HARNESS_BASE:-/root/multi-harness}"
+
+usage() {
+  cat <<'EOF'
+用法:
+  harness-task new <task-id> [project-dir]
+  harness-task status [task-id]
+  harness-task list
+  harness-task ledger <task-id> <harness> <role> <exit> <log> [note]
+EOF
+}
+
+valid_id() { [[ "$1" =~ ^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$ ]]; }
+
+cmd="${1:-}"
+[ -n "$cmd" ] || { usage >&2; exit 2; }
+shift
+
+case "$cmd" in
+  new)
+    id="${1:-}"; project="${2:-}"
+    [ -n "$id" ] || { usage >&2; exit 2; }
+    valid_id "$id" || { echo "非法 task id: $id（只允许字母数字 . _ -，不超 64）" >&2; exit 2; }
+    dir="$BASE/$id"
+    if [ -e "$dir" ]; then echo "任务已存在: $dir" >&2; exit 3; fi
+    mkdir -p "$dir/results" "$dir/logs"
+    now="$(date -Is)"
+    cat > "$dir/brief.md" <<EOF
+# Task: $id
+
+- created: $now
+- owner: DSH (orchestrator)
+- project: ${project:-（未绑定，按需填写 cwd）}
+- status: open
+
+## 目标（Goal）
+
+（写清楚要达成什么）
+
+## 范围与约束（Scope / Constraints）
+
+- 允许改动的目录/文件：
+- 不允许改动：
+- 运行环境 / 分支：
+
+## 验收标准（Acceptance）
+
+- [ ]
+- [ ]
+
+## 派活记录
+
+| 时间 | harness | role | 结果文件 |
+|---|---|---|---|
+| | | | |
+EOF
+    python3 - "$dir/ledger.jsonl" "$id" "$project" <<'PY'
+import json, sys, datetime
+ledger, task, project = sys.argv[1:4]
+rec = {"ts": datetime.datetime.now().astimezone().isoformat(timespec="seconds"),
+       "event": "task_created", "task": task, "project": project}
+with open(ledger, "a", encoding="utf-8") as f:
+    f.write(json.dumps(rec, ensure_ascii=False) + "\n")
+PY
+    echo "created $dir"
+    ;;
+
+  list)
+    if [ ! -d "$BASE" ]; then echo "还没有任务（$BASE 不存在）"; exit 0; fi
+    found=0
+    for d in "$BASE"/*/; do
+      [ -f "$d/brief.md" ] || [ -f "$d/ledger.jsonl" ] || continue
+      id="$(basename "$d")"
+      st=""
+      [ ! -f "$d/brief.md" ] || st="$(sed -n 's/^- status: *//p' "$d/brief.md" 2>/dev/null | head -1)"
+      echo "${id}  status=${st:-?}"
+      found=1
+    done
+    [ "$found" = 1 ] || echo "还没有任务"
+    ;;
+
+  status)
+    id="${1:-}"
+    if [ -z "$id" ]; then
+      if [ ! -d "$BASE" ]; then echo "还没有任务（$BASE 不存在）"; exit 0; fi
+      found=0
+      for d in "$BASE"/*/; do
+        [ -f "$d/brief.md" ] || [ -f "$d/ledger.jsonl" ] || continue
+        id2="$(basename "$d")"
+        st=""
+        [ ! -f "$d/brief.md" ] || st="$(sed -n 's/^- status: *//p' "$d/brief.md" 2>/dev/null | head -1)"
+        echo "${id2}  status=${st:-?}  ledger=$(wc -l < "$d/ledger.jsonl" 2>/dev/null || echo 0)"
+        found=1
+      done
+      [ "$found" = 1 ] || echo "还没有任务"
+      exit 0
+    fi
+    valid_id "$id" || { echo "非法 task id: $id" >&2; exit 2; }
+    dir="$BASE/$id"
+    [ -d "$dir" ] || { echo "任务不存在: $dir" >&2; exit 3; }
+    echo "== $dir =="
+    sed -n '1,40p' "$dir/brief.md" 2>/dev/null || echo "（没有 brief.md）"
+    echo "-- files --"
+    find "$dir" -maxdepth 2 -type f -printf '%p  %s bytes\n' 2>/dev/null | sort
+    echo "-- ledger (tail 5) --"
+    tail -n 5 "$dir/ledger.jsonl" 2>/dev/null || true
+    ;;
+
+  ledger)
+    id="${1:-}"; harness="${2:-}"; role="${3:-}"; code="${4:-}"; log="${5:-}"; note="${6:-}"
+    [ -n "$id" ] && [ -n "$harness" ] && [ -n "$role" ] || { usage >&2; exit 2; }
+    valid_id "$id" || { echo "非法 task id: $id" >&2; exit 2; }
+    dir="$BASE/$id"
+    mkdir -p "$dir/logs"
+    python3 - "$dir/ledger.jsonl" "$id" "$harness" "$role" "$code" "$log" "$note" <<'PY'
+import json, sys, datetime
+ledger, task, harness, role, code, log, note = sys.argv[1:8]
+try:
+    code_val = int(code)
+except ValueError:
+    code_val = code
+rec = {"ts": datetime.datetime.now().astimezone().isoformat(timespec="seconds"),
+       "event": "dispatch", "task": task, "harness": harness, "role": role,
+       "exit": code_val, "log": log, "note": note}
+with open(ledger, "a", encoding="utf-8") as f:
+    f.write(json.dumps(rec, ensure_ascii=False) + "\n")
+PY
+    echo "ledger appended: $dir/ledger.jsonl"
+    ;;
+
+  *) usage >&2; exit 2 ;;
+esac

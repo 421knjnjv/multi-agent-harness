@@ -1,0 +1,33 @@
+{
+  "name": "dsh-server-link",
+  "version": "0.10.0",
+  "description": "构建服务器通道：SSH 配置与密钥、server_exec/server_build/server_put 等工具，把服务器上的 agent CLI（codex/dsh/claude，包装器由使用者自备）封装为可配置工具，提供多 harness 任务目录与账本（server_harness）、council 三方评议口径与可插拔通知钩子。",
+  "type": "module",
+  "main": "index.js",
+  "exports": {
+    ".": "./index.js",
+    "./cordis.patch.yml": "./cordis.patch.yml",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "index.js",
+    "channel.js",
+    "channel-helper.sh",
+    "lib",
+    "capabilities.json",
+    "cordis.patch.yml",
+    "README.md"
+  ],
+  "scripts": {
+    "check-capabilities": "node scripts/check-capabilities.js",
+    "render-capabilities": "node scripts/render-capabilities.js --write",
+    "test": "node --test test/*.test.js && node scripts/check-capabilities.js",
+    "prepack": "node scripts/check-capabilities.js"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  },
+  "license": "MIT"
+}
